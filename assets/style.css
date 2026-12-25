@@ -1,0 +1,77 @@
+/* SENTINEL SOC - Main Theme */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
+
+/* Main Background */
+.stApp {
+    background-color: #0B1120;
+    color: #F8FAFC;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: #111827;
+    border-right: 1px solid #263449;
+}
+
+/* Main Heading */
+h1 {
+    color: #06B6D4 !important;
+    font-weight: 800 !important;
+}
+
+h2, h3 {
+    color: #F8FAFC !important;
+    font-weight: 600 !important;
+}
+
+/* Metric Cards */
+[data-testid="stMetric"] {
+    background-color: #172033;
+    border: 1px solid #263449;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+/* Metric Values */
+[data-testid="stMetricValue"] {
+    color: #06B6D4;
+    font-weight: 700;
+}
+
+/* Buttons */
+.stButton > button {
+    background-color: #06B6D4;
+    color: #0B1120;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    padding: 10px 20px;
+}
+
+/* Button Hover */
+.stButton > button:hover {
+    background-color: #0891B2;
+    color: white;
+    border: none;
+}
+
+/* Data Tables */
+[data-testid="stDataFrame"] {
+    border: 1px solid #263449;
+    border-radius: 10px;
+}
+
+/* Dividers */
+hr {
+    border-color: #263449;
+}
+
+/* Info Messages */
+[data-testid="stAlert"] {
+    border-radius: 10px;
+}
