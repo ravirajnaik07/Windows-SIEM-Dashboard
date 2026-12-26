@@ -122,7 +122,7 @@ The goal of SENTINEL SOC is to explore Windows security monitoring, event-log an
 
 ## 👨‍💻 Author
 
-**RaviRaj Naik**
+**Raviraj Naik**
 
 Aspiring Cybersecurity Professional
 
