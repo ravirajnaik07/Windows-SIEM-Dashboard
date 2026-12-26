@@ -8,54 +8,54 @@ html, body, [class*="css"] {
 
 /* Main Background */
 .stApp {
-    background-color: #0B1120;
-    color: #F8FAFC;
+    background-color: #000000;
+    color: #fdfdfd;
 }
 
 /* Sidebar */
 section[data-testid="stSidebar"] {
-    background-color: #111827;
-    border-right: 1px solid #263449;
+    background-color: #001423;
+    border-right: 1px solid #012347;
 }
 
 /* Main Heading */
 h1 {
-    color: #06B6D4 !important;
+    color: #ff0000 !important;
     font-weight: 800 !important;
 }
 
 h2, h3 {
-    color: #F8FAFC !important;
+    color: #b9defe !important;
     font-weight: 600 !important;
 }
 
 /* Metric Cards */
 [data-testid="stMetric"] {
-    background-color: #172033;
-    border: 1px solid #263449;
+    background-color: #181128;
+    border: 1px solid #000000;
     padding: 20px;
     border-radius: 12px;
 }
 
 /* Metric Values */
 [data-testid="stMetricValue"] {
-    color: #06B6D4;
+    color: #00bccd; 
     font-weight: 700;
 }
 
 /* Buttons */
 .stButton > button {
-    background-color: #06B6D4;
-    color: #0B1120;
+    background-color: #00c8ff;
+    color: #000000;
     border: none;
     border-radius: 8px;
-    font-weight: 700;
+    font-weight: 900;
     padding: 10px 20px;
 }
 
 /* Button Hover */
 .stButton > button:hover {
-    background-color: #0891B2;
+    background-color: #0190b4;
     color: white;
     border: none;
 }
