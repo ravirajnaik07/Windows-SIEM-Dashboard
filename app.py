@@ -77,7 +77,7 @@ event_limit = st.sidebar.slider(
 
 collect_button = st.sidebar.button(
     "🔍 Collect & Analyze",
-    use_container_width=True
+    width="stretch"
 )
 
 st.sidebar.divider()
@@ -151,7 +151,7 @@ st.markdown(
 
 
 # ==========================================
-# DASHBOARD METRICS
+# DASHBOARD DATA
 # ==========================================
 
 events = st.session_state.events
@@ -175,21 +175,6 @@ low_events = sum(
     if event.get("severity") == "LOW"
 )
 
-st.subheader("📊 Security Overview")
-
-col1, col2, col3, col4 = st.columns(4)
-
-col1.metric("Total Events", total_events)
-col2.metric("Security Alerts", total_alerts)
-col3.metric("High Severity", critical_events)
-col4.metric("Medium Severity", medium_events)
-
-st.caption(
-    f"Last collection: {st.session_state.last_collection}"
-)
-
-st.divider()
-
 
 # ==========================================
 # DASHBOARD TABS
@@ -210,7 +195,7 @@ overview_tab, events_tab, alerts_tab = st.tabs(
 
 with overview_tab:
 
-    st.subheader("Event Severity Distribution")
+    st.subheader("📊 Event Severity Distribution")
 
     if events:
 
@@ -228,7 +213,6 @@ with overview_tab:
             names="Severity",
             values="Count",
             hole=0.55,
-            title="Windows Event Severity",
             color="Severity",
             color_discrete_map={
                 "HIGH": "#EF4444",
@@ -241,30 +225,37 @@ with overview_tab:
             paper_bgcolor="#0B1120",
             plot_bgcolor="#0B1120",
             font_color="#F8FAFC",
-            legend_title="Severity"
+            showlegend=True
         )
 
         st.plotly_chart(
             fig,
-            use_container_width=True
+            width="stretch"
         )
 
     else:
+
         st.info(
-            "No event analytics available. "
-            "Collect Windows events to view statistics."
+            "No event data available. "
+            "Click Collect & Analyze in the sidebar "
+            "to view event severity distribution."
         )
 
-    st.subheader("Security Summary")
+    st.divider()
 
-    summary_col1, summary_col2 = st.columns(2)
+    st.subheader("🔐 Security Summary")
 
-    summary_col1.info(
-        f"Total Windows Events: {total_events}"
+    summary_col1, summary_col2, summary_col3, summary_col4 = (
+        st.columns(4)
     )
 
-    summary_col2.warning(
-        f"Generated Security Alerts: {total_alerts}"
+    summary_col1.metric("Total Events", total_events)
+    summary_col2.metric("Security Alerts", total_alerts)
+    summary_col3.metric("High Severity", critical_events)
+    summary_col4.metric("Medium Severity", medium_events)
+
+    st.caption(
+        f"Last collection: {st.session_state.last_collection}"
     )
 
 
@@ -280,19 +271,39 @@ with events_tab:
 
         events_df = pd.DataFrame(events)
 
+        st.markdown("### Filter Events by Severity")
+
+        severity_filter = st.selectbox(
+            "Select Severity",
+            ["ALL", "HIGH", "MEDIUM", "LOW"],
+            key="event_severity_filter"
+        )
+
+        if severity_filter != "ALL":
+
+            filtered_events = events_df[
+                events_df["severity"] == severity_filter
+            ]
+
+        else:
+
+            filtered_events = events_df
+
         st.dataframe(
-            events_df,
-            use_container_width=True,
+            filtered_events,
+            width="stretch",
             hide_index=True
         )
 
         st.caption(
-            f"Displaying {len(events_df)} collected events."
+            f"Displaying {len(filtered_events)} "
+            f"of {len(events_df)} Windows events."
         )
 
     else:
+
         st.info(
-            "No events collected yet. "
+            "No Windows events collected yet. "
             "Use the sidebar to begin monitoring."
         )
 
@@ -309,47 +320,87 @@ with alerts_tab:
 
         alerts_df = pd.DataFrame(alerts)
 
-        st.dataframe(
-            alerts_df,
-            use_container_width=True,
-            hide_index=True
+        alerts_df = alerts_df.sort_values(
+            by="priority",
+            ascending=True
         )
 
-        st.subheader("Alert Severity Analysis")
+        alerts_df["priority_label"] = alerts_df["priority"].map({
+            1: "🔴 CRITICAL",
+            2: "🟠 MODERATE",
+            3: "🟢 LOW",
+            4: "⚪ UNCLASSIFIED"
+        })
 
-        alert_counts = (
-            alerts_df["severity"]
-            .value_counts()
-            .reset_index()
+        # ALERT SEVERITY FILTER
+
+        st.markdown("### Filter Alerts by Severity")
+
+        alert_filter = st.selectbox(
+            "Select Alert Severity",
+            ["ALL ALERTS", "HIGH", "MEDIUM", "LOW"],
+            key="alert_severity_filter"
         )
 
-        alert_counts.columns = ["Severity", "Count"]
+        if alert_filter != "ALL ALERTS":
 
-        fig = px.bar(
-            alert_counts,
-            x="Severity",
-            y="Count",
-            color="Severity",
-            title="Security Alerts by Severity",
-            color_discrete_map={
-                "HIGH": "#EF4444",
-                "MEDIUM": "#F59E0B",
-                "LOW": "#22C55E"
-            }
+            filtered_alerts = alerts_df[
+                alerts_df["severity"] == alert_filter
+            ].copy()
+
+        else:
+
+            filtered_alerts = alerts_df.copy()
+
+        # ALERT STATUS MANAGEMENT
+
+        st.divider()
+
+        st.markdown("### 📝 Alert Status Management")
+
+        edited_alerts = st.data_editor(
+            filtered_alerts,
+            width="stretch",
+            hide_index=True,
+            disabled=[
+                column
+                for column in filtered_alerts.columns
+                if column != "status"
+            ],
+            column_config={
+                "status": st.column_config.SelectboxColumn(
+                    "Alert Status",
+                    options=["NEW", "REVIEWED", "CLOSED"],
+                    required=True
+                )
+            },
+            key=f"alert_status_editor_{alert_filter}"
         )
 
-        fig.update_layout(
-            paper_bgcolor="#0B1120",
-            plot_bgcolor="#0B1120",
-            font_color="#F8FAFC"
+        # SAVE UPDATED STATUSES TO SESSION STATE
+
+        updated_statuses = dict(
+            zip(
+                edited_alerts["alert_id"],
+                edited_alerts["status"]
+            )
         )
 
-        st.plotly_chart(
-            fig,
-            use_container_width=True
+        for alert in st.session_state.alerts:
+
+            if alert["alert_id"] in updated_statuses:
+
+                alert["status"] = updated_statuses[
+                    alert["alert_id"]
+                ]
+
+        st.caption(
+            f"Displaying {len(filtered_alerts)} "
+            f"of {len(alerts_df)} security alerts."
         )
 
     else:
+
         st.success(
             "No security alerts generated from the collected events."
         )
